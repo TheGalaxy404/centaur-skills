@@ -24,6 +24,19 @@ Personal paths, local GPU limits, and role labels are kept strictly out of the s
 
 ---
 
+## Intermediate-Layer Templates (`templates/`)
+
+Between raw multi-megabyte logs/PDFs and lossy one-paragraph summaries sits a compact intermediate
+Markdown layer. Copy these zero-PII starter blueprints into your local `{{BRIDGE_ROOT}}/01_Internal_Work/01_Master_State/`:
+
+| Template | Purpose |
+| :--- | :--- |
+| **[`INDEX_MAP.template.md`](templates/INDEX_MAP.template.md)** | O(1) `PTR-*` file pointers, bounded `RELATIONAL_EDGES <= 8`, cold-audit `STAGED_EDGES`, deferred backlog, and `SD-*` negative-memory settled decisions. |
+| **[`MASTER_DIRECTORY_MAP.template.md`](templates/MASTER_DIRECTORY_MAP.template.md)** | 3-tier storage topology separating unsynced private files, redacted pure-Markdown bridge state (`0` PII), offline cold mirrors, and isolated scratch lanes. |
+| **[`SEED_VAULT_STARTER.md`](templates/SEED_VAULT_STARTER.md)** | 14 synthetic systems, physics, and governance starter seeds (`2` per mode across all `7` `sandbox-brainstorm` engines). |
+
+---
+
 ## Quickstart (Two Ways to Use)
 
 ### Option A -- Modular Agent / IDE Plugin (`skills/*/SKILL.md`)

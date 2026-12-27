@@ -31,6 +31,11 @@ EXPECTED_VAULT_REFS: tuple[str, ...] = (
     "asset_vehicle_vaults.md",
     "civil_ledger.md",
 )
+EXPECTED_TEMPLATES: tuple[str, ...] = (
+    "INDEX_MAP.template.md",
+    "MASTER_DIRECTORY_MAP.template.md",
+    "SEED_VAULT_STARTER.md",
+)
 
 SKIP_DIRS = {".git", "__pycache__", ".venv"}
 TEXT_EXTS = {".md", ".py", ".yml", ".yaml", ".txt", ".json"}
@@ -127,6 +132,12 @@ def lint_skills() -> list[str]:
             if f"references/{ref}" not in vbody:
                 errors.append(f"vault-ops/SKILL.md must reference 'references/{ref}'")
 
+    # 2b. Check all 3 intermediate-layer templates exist under templates/
+    tpl_dir = ROOT_DIR / "templates"
+    for tpl in EXPECTED_TEMPLATES:
+        if not (tpl_dir / tpl).is_file():
+            errors.append(f"Missing intermediate-layer template: templates/{tpl}")
+
     # 3. Scan every tracked text file for 7-bit ASCII, 0 BOM, 0 .tmp, 0 forbidden PII/drive/classifier hits
     for path in sorted(ROOT_DIR.rglob("*")):
         if any(part in SKIP_DIRS for part in path.parts):
@@ -180,7 +191,10 @@ def main() -> int:
         for e in errs:
             print(f" - {e}")
         return 1
-    print("SKILL LINT PASSED: 6/6 skills valid, 3/3 vault-ops refs present, cartridge synced, 0 PII/drive/non-ASCII hits.")
+    print(
+        "SKILL LINT PASSED: 6/6 skills valid, 3/3 vault-ops refs present, 3/3 intermediate templates present, "
+        "cartridge synced, 0 PII/drive/non-ASCII hits."
+    )
     return 0
 
 
