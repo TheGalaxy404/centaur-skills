@@ -1,0 +1,61 @@
+# Centaur Skills (`centaur-skills`)
+
+[![Skill Linter CI](https://github.com/TheGalaxy404/centaur-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGalaxy404/centaur-skills/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Benchmark: Constellation](https://img.shields.io/badge/Benchmark-constellation--eval-5A7D9A)](https://github.com/TheGalaxy404/constellation-eval)
+[![Visual Guide: Programming Pallas Cat](https://img.shields.io/badge/Visual%20Guide-Programming%20Pallas%20Cat-F27D72)](https://github.com/TheGalaxy404/programming-pallas-cat)
+
+Generalized, zero-PII, pure-ASCII Markdown edition of the **6-skill Centaur workflow suite** -- packaged both as modular `skills/<name>/SKILL.md` directories (for Antigravity, Claude Code, and local agent frameworks) and as a single compiled [`MASTER_SKILLS_CARTRIDGE.md`](MASTER_SKILLS_CARTRIDGE.md) (for Gemini Gems, mobile chat, and single-prompt assistants).
+
+Personal paths, local GPU limits, and role labels are kept strictly out of the skill definitions and configured per user via **`skill-setup`** (`/setup`) into a gitignored `user_parameters.md` file.
+
+---
+
+## The 6 Modular Skills
+
+| Skill | Role | Core Triggers |
+| :--- | :--- | :--- |
+| **[`skill-setup`](skills/skill-setup/SKILL.md)** | 4-Block parameter wizard & 6-point pre-flight host linter | `/setup`, `/setup-status`, `/preflight`, `/audit-skills` |
+| **[`ag-bridge`](skills/ag-bridge/SKILL.md)** | Cross-device pure-Markdown review-bus bridge (`SHA-256` mirrored) | `/pull-ag`, `/push-ag`, `/review-ag`, `bridge pull/push` |
+| **[`audit-x`](skills/audit-x/SKILL.md)** | `-R` Warm-Rigorous grounding lock, Quote-First `O.C.R.E.` turn auditor, & `/checkpoint` | `/grounded`, `/audit`, `/audit-5`, `/checkpoint` |
+| **[`casework-advocate`](skills/casework-advocate/SKILL.md)** | Configurable 3-Hat Jurisdiction router, glance cards, & deterministic ledger auditor | `/note-taker`, `/casework`, `/glance-card`, `/defense-brief`, `/cv-audit` |
+| **[`sandbox-brainstorm`](skills/sandbox-brainstorm/SKILL.md)** | 7 behavioral modes, 5-lens forced-vote `/panel`, `/remix`, & `O(1)` ephemeral bulge | `/mode`, `/sandbox`, `/wargame`, `/theory`, `/build`, `/panel`, `/remix` |
+| **[`vault-ops`](skills/vault-ops/SKILL.md)** | Standalone 3-Tier PII compaction ledger, modular vaults, & civil receipts (1-hop + 3 lazy 2-hop refs) | `/ledger`, `/mask-media`, `/vault`, `/vault-card`, `/vault-sweep`, `/civil-ledger` |
+
+---
+
+## Quickstart (Two Ways to Use)
+
+### Option A -- Modular Agent / IDE Plugin (`skills/*/SKILL.md`)
+1. Clone this repository and copy `user_parameters.template.md` -> `user_parameters.md` (gitignored).
+2. Point your agent's skills directory at `skills/` (or drop the 6 folders into your local plugin directory).
+3. Run `/setup` to tailor topology, GPU ceilings, and 3-Hat labels to your own rig.
+4. After any edit, rebuild the cartridge and run the 6-point linter (`0` external dependencies):
+
+```bash
+python -B scripts/build_cartridge.py
+python -B scripts/lint_skills.py
+```
+
+### Option B -- Single-File Gemini Gem / Mobile Chat (`MASTER_SKILLS_CARTRIDGE.md`)
+1. Copy or upload [`MASTER_SKILLS_CARTRIDGE.md`](MASTER_SKILLS_CARTRIDGE.md) into your Gemini Gem / custom assistant instructions.
+2. Start your first message with `/setup` so the assistant interviews you across the 4 parameter blocks and outputs your personalized `user_parameters.md` block.
+3. Keep `user_parameters.md` local/private and paste or attach it whenever starting a new long-running session.
+
+---
+
+## Testing Skill Routing with `constellation-eval` (Core 3)
+
+This repository matches the exact 6-skill schema expected by **[`constellation-eval`](https://github.com/TheGalaxy404/constellation-eval)** Core 3 (`skill_router_eval` + `skill_router_vault_hop_eval`). Point `AGY_CLOUD_SKILLS_DIR` (or `AGY_DESKTOP_SKILLS_DIR`) at `centaur-skills/skills`:
+
+```bash
+export AGY_CLOUD_SKILLS_DIR="/path/to/centaur-skills/skills"
+python -B -m constellation_eval run --suite core3 --backend external --model <provider/model> --dry-run
+```
+
+---
+
+## Companion Ecosystem
+
+* **Benchmark & Runtime Guardrails:** [TheGalaxy404/constellation-eval](https://github.com/TheGalaxy404/constellation-eval)
+* **Illustrated Origin Story (`Season 0: Skill Origins` & `Season 1`):** [TheGalaxy404/programming-pallas-cat](https://github.com/TheGalaxy404/programming-pallas-cat)

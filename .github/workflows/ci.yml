@@ -1,0 +1,30 @@
+name: Skill Linter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-skills:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify compiled cartridge parity
+        run: python -B scripts/build_cartridge.py --check
+
+      - name: Run 6-point pre-flight and Rule 6 skill linter
+        run: python -B scripts/lint_skills.py

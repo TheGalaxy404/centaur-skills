@@ -1,0 +1,6 @@
+user_parameters.md
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+Thumbs.db
