@@ -1,9 +1,9 @@
 # Centaur Skills (`centaur-skills`)
 
 [![Skill Linter CI](https://github.com/TheGalaxy404/centaur-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGalaxy404/centaur-skills/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Benchmark: Constellation](https://img.shields.io/badge/Benchmark-constellation--eval-5A7D9A)](https://github.com/TheGalaxy404/constellation-eval)
-[![Visual Guide: Programming Pallas Cat](https://img.shields.io/badge/Visual%20Guide-Programming%20Pallas%20Cat-F27D72)](https://github.com/TheGalaxy404/programming-pallas-cat)
+[![License: MIT](docs/badges/license.svg)](LICENSE)
+[![Benchmark: constellation-eval](docs/badges/constellation.svg)](https://github.com/TheGalaxy404/constellation-eval)
+[![Visual Guide: Programming Pallas Cat](docs/badges/comics.svg)](https://github.com/TheGalaxy404/programming-pallas-cat)
 
 Generalized, zero-PII, pure-ASCII Markdown edition of the **6-skill Centaur workflow suite** -- packaged both as modular `skills/<name>/SKILL.md` directories (for Antigravity, Claude Code, and local agent frameworks) and as a single compiled [`MASTER_SKILLS_CARTRIDGE.md`](MASTER_SKILLS_CARTRIDGE.md) (for Gemini Gems, mobile chat, and single-prompt assistants).
 
