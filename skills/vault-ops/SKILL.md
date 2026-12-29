@@ -26,7 +26,7 @@ description: >-
 
 ## 3. 3-Tier Identifier & Privacy Matrix
 * **Tier A -- Hard-Scrubbed Everywhere (Synced Drive, Bridge, Chat):** Real legal names, home addresses, postcodes, phone/mobile numbers, email addresses, vehicle registration plates (`[VEH_A]`), policy/claim/order numbers, device serial numbers, store/branch numbers, raw cloud IDs, friend-list names, and match-graph-linkable personal account/game handles (tokenize as `[OPERATOR]`).
-* **Tier B -- Preserved Flavour & Metrics (Default Keep):** Non-unique cosmetic titles/epithets, build names, item/augment/hardware model names, verbatim non-PII chat quotes, and ALL exact verified numeric metrics (dates, totals, KDA ratios, temperatures, mileages, percentages). Never invent or round away verified numbers.
+* **Tier B -- Preserved Flavour & Metrics (Default Keep):** Non-unique cosmetic titles/epithets, build names, item/augment/hardware model names, verbatim non-PII chat quotes, and ALL exact verified numeric metrics (dates, totals, KDA ratios, temperatures, mileages, percentages). Never invent or round away verified numbers; for **public** fixtures, avoid combining exact timestamps, rare penny-exact amounts, and role metadata into unique indirect quasi-identifiers.
 * **Tier C -- Lobby Strangers (`tier_c_policy`: `role_tokens` default, `raw` opt-in):** Default random lobby handles to neutral role tokens (`[ALLY_ROLE]`, `[ENEMY_ROLE]`) on match-indexed multiplayer games to prevent match-graph re-identification; keep `raw` handles only when explicitly requested (`tier_c_policy: raw`) or on non-indexed co-op modes.
 
 ## 4. Plain-Markdown Compaction Ledger & Delta-Card Contract

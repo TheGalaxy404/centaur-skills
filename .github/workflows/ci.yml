@@ -28,3 +28,6 @@ jobs:
 
       - name: Run 6-point pre-flight and Rule 6 skill linter
         run: python -B scripts/lint_skills.py
+
+      - name: Run negative-fixture linter regression tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v

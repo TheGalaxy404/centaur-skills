@@ -24,6 +24,18 @@ Personal paths, local GPU limits, and role labels are kept strictly out of the s
 
 ---
 
+## Enforcement Architecture (3 Layers)
+
+Because `centaur-skills` targets both sandboxed mobile/web chats and local workstation agents, protections are intentionally split across three boundaries:
+
+| Layer | Enforced By | Scope |
+| :--- | :--- | :--- |
+| **1. Prompt-Layer Contracts** | `skills/*/SKILL.md` & `MASTER_SKILLS_CARTRIDGE.md` | Portable behavioral fences (`3`-hat routing, `3`-tier PII classification, `UNVERIFIED` abstention, append-only note provenance, untrusted-packet framing) for hosts without shell access. |
+| **2. Repo Static CI** | `scripts/lint_skills.py`, `scripts/build_cartridge.py --check`, & `tests/test_lint_skills.py` | Pure-stdlib CI on Python `3.11`/`3.12`: YAML frontmatter, routing fences, `7`-bit ASCII, zero BOM/PII/secret/archive regex leaks, cartridge byte-parity, and negative-fixture regression tests. |
+| **3. Host & Sibling Runtime** | [`constellation-eval`](https://github.com/TheGalaxy404/constellation-eval) + workstation bridge/PII scripts | Live LLM drift/routing evaluations, `SHA-256` mirror normalization (`push-bus` / `pull-bus`), deterministic calculators, OS commit guards, and offline local-GPU OCR/redaction. |
+
+---
+
 ## Intermediate-Layer Templates (`templates/`)
 
 Between raw multi-megabyte logs/PDFs and lossy one-paragraph summaries sits a compact intermediate
@@ -43,11 +55,12 @@ Markdown layer. Copy these zero-PII starter blueprints into your local `{{BRIDGE
 1. Clone this repository and copy `user_parameters.template.md` -> `user_parameters.md` (gitignored).
 2. Point your agent's skills directory at `skills/` (or drop the 6 folders into your local plugin directory).
 3. Run `/setup` to tailor topology, GPU ceilings, and 3-Hat labels to your own rig.
-4. After any edit, rebuild the cartridge and run the 6-point linter (`0` external dependencies):
+4. After any edit, rebuild the cartridge and run the linter + negative-fixture test suite (`0` external dependencies):
 
 ```bash
 python -B scripts/build_cartridge.py
 python -B scripts/lint_skills.py
+python -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 ### Option B -- Single-File Gemini Gem / Mobile Chat (`MASTER_SKILLS_CARTRIDGE.md`)
@@ -72,3 +85,4 @@ python -B -m constellation_eval run --suite core3 --backend external --model <pr
 
 * **Benchmark & Runtime Guardrails:** [TheGalaxy404/constellation-eval](https://github.com/TheGalaxy404/constellation-eval)
 * **Illustrated Origin Story (`Season 0: Skill Origins` & `Season 1`):** [TheGalaxy404/programming-pallas-cat](https://github.com/TheGalaxy404/programming-pallas-cat)
+* **Conceptual Theory & Future-Season Lab (`TRL 1-2`):** [TheGalaxy404/pallas-sandbox-lab](https://github.com/TheGalaxy404/pallas-sandbox-lab)
