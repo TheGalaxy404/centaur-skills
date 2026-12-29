@@ -67,10 +67,41 @@ class TestLintSkillsNegativeFixtures(unittest.TestCase):
     def test_dvla_plate_regex_allows_hardware_tokens_like_ip67_cnc(self) -> None:
         clean_text = (
             "Hardware spec: IP67 CNC milled enclosure, IQ55 PCB test rig, "
-            "and ZR99 FPGA carrier board with 12.5 W budget.\n"
+            "ZR99 FPGA carrier board, fp16 moe, bf16 mlp, py39 env, ch02 the 12.5 W budget.\n"
         )
         errs = lint_skills.scan_text_bytes(clean_text.encode("ascii"), "synthetic/hw.md")
-        self.assertEqual(errs, [], f"Hardware tokens should not false-trigger: {errs}")
+        self.assertEqual(errs, [], f"Hardware/lowercase tokens should not false-trigger: {errs}")
+
+    def test_lowercase_postcode_ni_and_json_unicode_escape_detection(self) -> None:
+        lower_pc = ("addr " + "sw" + "1a 1aa\n").encode("ascii")
+        pc_errs = lint_skills.scan_text_bytes(lower_pc, "synthetic/lower_pc.md")
+        self.assertTrue(any("uk_postcode" in e for e in pc_errs), pc_errs)
+
+        lower_ni = ("nino " + "ab" + " 12 34 56 c\n").encode("ascii")
+        ni_errs = lint_skills.scan_text_bytes(lower_ni, "synthetic/lower_ni.md")
+        self.assertTrue(any("uk_ni_number" in e for e in ni_errs), ni_errs)
+
+        # JSON \u0040 encodes '@' so raw text lacks '@' while decoded JSON exposes email_address
+        escaped_json = ('{"contact": "alice' + r"\u0040" + 'example.org"}\n').encode("ascii")
+        json_errs = lint_skills.scan_text_bytes(escaped_json, "synthetic/escaped.json")
+        self.assertTrue(any("json_decoded" in e and "email_address" in e for e in json_errs), json_errs)
+
+    def test_conditional_local_user_parameters_path_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # No-op when absent (CI default)
+            self.assertEqual(lint_skills.check_local_user_parameters(root), [])
+            # Flags BRIDGE_ROOT == COLD_BACKUP_DIR and cloud-synced EXPORT_DIR
+            (root / "user_parameters.md").write_text(
+                "BRIDGE_ROOT: /tmp/same_dir\n"
+                "COLD_BACKUP_DIR: /tmp/same_dir\n"
+                "EXPORT_DIR: /Users/demo/OneDrive/exports\n",
+                encoding="utf-8",
+            )
+            errs = lint_skills.check_local_user_parameters(root)
+            joined = "\n".join(errs)
+            self.assertIn("BRIDGE_ROOT must differ from COLD_BACKUP_DIR", joined)
+            self.assertIn("EXPORT_DIR points inside a cloud-synced directory", joined)
 
     def test_rejects_broken_routing_fences_missing_gitignore_tmp_and_cartridge_drift(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -12,6 +12,7 @@ Zero third-party dependencies. Verifies:
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -48,8 +49,8 @@ FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("windows_drive_path", re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:\\")),
     ("uk_mobile", re.compile(r"\b07\d{3}\s?\d{6}\b")),
     ("uk_reg_plate", re.compile(r"\b[A-HJ-PR-Y]{2}\d{2}\s?[A-HJ-PR-Z]{3}\b")),
-    ("uk_postcode", re.compile(r"\b(?:[A-Z]{1,2}\d[A-Z\d]?\s?\d[ABD-HJLNP-UW-Z]{2})\b")),
-    ("uk_ni_number", re.compile(r"\b[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b")),
+    ("uk_postcode", re.compile(r"\b(?:[A-Z]{1,2}\d[A-Z\d]?\s?\d[ABD-HJLNP-UW-Z]{2})\b", re.I)),
+    ("uk_ni_number", re.compile(r"\b[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b", re.I)),
     ("email_address", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("google_api_key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
     ("openai_or_anthropic_key", re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}\b")),
@@ -92,6 +93,19 @@ def parse_frontmatter(path: Path) -> tuple[str, str]:
     return name, desc
 
 
+def _iter_json_strings(obj: object):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str):
+                yield k
+            yield from _iter_json_strings(v)
+    elif isinstance(obj, list):
+        for item in obj:
+            yield from _iter_json_strings(item)
+
+
 def scan_text_bytes(raw: bytes, rel_posix: str, skip_patterns: bool = False) -> list[str]:
     """Scan a single file's raw bytes for BOM, non-ASCII, control bytes, and forbidden patterns."""
     errors: list[str] = []
@@ -110,11 +124,53 @@ def scan_text_bytes(raw: bytes, rel_posix: str, skip_patterns: bool = False) -> 
         return errors
 
     text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    matched_rules: set[str] = set()
     for label, pat in FORBIDDEN_PATTERNS:
         for m in pat.finditer(text):
             line_no = text.count("\n", 0, m.start()) + 1
             errors.append(f"{rel_posix}:L{line_no} matched forbidden rule '{label}'")
+            matched_rules.add(label)
+
+    # Also decode JSON string values so \uXXXX escapes cannot bypass raw-text scanning
+    if rel_posix.lower().endswith(".json"):
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            parsed = None
+        if parsed is not None:
+            for val in _iter_json_strings(parsed):
+                for label, pat in FORBIDDEN_PATTERNS:
+                    if label not in matched_rules and pat.search(val):
+                        errors.append(f"{rel_posix}:json_decoded matched forbidden rule '{label}'")
+                        matched_rules.add(label)
     return errors
+
+
+_SYNC_DIR_HINT_RE = re.compile(r"(?:onedrive|google\s*drive|dropbox|icloud)", re.I)
+
+
+def check_local_user_parameters(root: Path) -> list[str]:
+    """Optional local-only guard when gitignored user_parameters.md exists on disk (no-op in CI)."""
+    params_path = root / "user_parameters.md"
+    if not params_path.is_file():
+        return []
+    values: dict[str, str] = {}
+    for line in params_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"^\s*[-*]?\s*`?([A-Z0-9_]+)`?\s*[:=]\s*`?([^`]+?)`?\s*$", line)
+        if m:
+            k, v = m.group(1).strip(), m.group(2).strip()
+            if v and "{{" not in v and "}}" not in v:
+                values[k] = v
+    errs: list[str] = []
+    bridge = values.get("BRIDGE_ROOT", "")
+    cold = values.get("COLD_BACKUP_DIR", "")
+    if bridge and cold and Path(bridge).resolve() == Path(cold).resolve():
+        errs.append("user_parameters.md: BRIDGE_ROOT must differ from COLD_BACKUP_DIR")
+    for key in ("EXPORT_DIR", "PRIVATE_WORK_DIR"):
+        val = values.get(key, "")
+        if val and _SYNC_DIR_HINT_RE.search(val):
+            errs.append(f"user_parameters.md: {key} points inside a cloud-synced directory")
+    return errs
 
 
 def lint_skills(root_dir: Path | None = None, check_cartridge: bool = True) -> list[str]:
@@ -190,6 +246,9 @@ def lint_skills(root_dir: Path | None = None, check_cartridge: bool = True) -> l
         errors.extend(
             scan_text_bytes(raw, rel_posix, skip_patterns=(rel_posix == "scripts/lint_skills.py"))
         )
+
+    # 3b. Optional local-only check when gitignored user_parameters.md exists on disk
+    errors.extend(check_local_user_parameters(root))
 
     # 4. Verify compiled MASTER_SKILLS_CARTRIDGE.md is synced with skills/*/SKILL.md
     if check_cartridge:
